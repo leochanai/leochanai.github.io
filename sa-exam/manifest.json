@@ -1,0 +1,16 @@
+{
+  "sections": [
+    {
+      "title": "计算机体系结构",
+      "files": [
+        {
+          "file": "raid-levels.html",
+          "title": "RAID 级别对比",
+          "desc": "RAID0 / RAID1 / RAID5 / RAID10 数据分布、利用率、冗余对比",
+          "badge": "HTML+CSS",
+          "badgeClass": "badge-css"
+        }
+      ]
+    }
+  ]
+}

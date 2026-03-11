@@ -62,26 +62,60 @@
     font-size: 12px;
     color: #bbb;
   }
+  #load-error {
+    text-align: center;
+    color: #e74c3c;
+    margin-top: 32px;
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
   <h1>LEO's Study Hub</h1>
   <p class="subtitle">System Architect Exam -- Visual Study Notes</p>
 
-  <div class="card-grid">
-    <div class="section-title">Computer Architecture</div>
-    <a class="card" href="sa-exam/raid-levels.html">
-      <div class="card-title"><span class="badge badge-css">HTML+CSS</span>RAID Levels Comparison</div>
-      <div class="card-desc">RAID0 / RAID1 / RAID5 / RAID10 data distribution, utilization, redundancy</div>
-    </a>
-
-    <div class="section-title">Tools Demo</div>
-    <a class="card" href="sa-exam/mermaid-vs-html-demo.html">
-      <div class="card-title"><span class="badge badge-mixed">Mixed</span>Mermaid vs HTML+CSS</div>
-      <div class="card-desc">ATAM flowchart, thread states, observer pattern, sequence diagram</div>
-    </a>
+  <div class="card-grid" id="card-grid">
+    <!-- 由 JS 动态填充 -->
   </div>
 
+  <p id="load-error" hidden>⚠️ 无法加载文件列表，请确认 sa-exam/manifest.json 存在。</p>
+
   <footer>Updated by HappyCapy AI Tutor</footer>
+
+  <script>
+    fetch('sa-exam/manifest.json')
+      .then(r => {
+        if (!r.ok) throw new Error('fetch failed');
+        return r.json();
+      })
+      .then(data => {
+        const grid = document.getElementById('card-grid');
+        data.sections.forEach(section => {
+          // 分组标题
+          const title = document.createElement('div');
+          title.className = 'section-title';
+          title.textContent = section.title;
+          grid.appendChild(title);
+
+          // 每个文件生成一张卡片
+          section.files.forEach(item => {
+            const a = document.createElement('a');
+            a.className = 'card';
+            a.href = 'sa-exam/' + item.file;
+            a.innerHTML = `
+              <div class="card-title">
+                ${item.badge ? `<span class="badge ${item.badgeClass || ''}">${item.badge}</span>` : ''}
+                ${item.title}
+              </div>
+              <div class="card-desc">${item.desc || ''}</div>
+            `;
+            grid.appendChild(a);
+          });
+        });
+      })
+      .catch(() => {
+        document.getElementById('load-error').hidden = false;
+      });
+  </script>
 </body>
 </html>
