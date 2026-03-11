@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAID 级别对比图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f2f5;
+    padding: 32px;
+    color: #1a1a2e;
+  }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 32px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border-top: 4px solid;
+  }
+  .card.raid0 { border-top-color: #3b82f6; }
+  .card.raid1 { border-top-color: #10b981; }
+  .card.raid5 { border-top-color: #f59e0b; }
+  .card.raid10 { border-top-color: #8b5cf6; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .badge {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 6px;
+    color: #fff;
+  }
+  .raid0 .badge { background: #3b82f6; }
+  .raid1 .badge { background: #10b981; }
+  .raid5 .badge { background: #f59e0b; }
+  .raid10 .badge { background: #8b5cf6; }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .card-title span {
+    font-size: 13px;
+    font-weight: 400;
+    color: #888;
+    margin-left: 4px;
+  }
+
+  /* Disk area */
+  .disk-area {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .disk-group {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border: 2px dashed #e0e0e0;
+    border-radius: 10px;
+    position: relative;
+  }
+  .disk-group-label {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 0 6px;
+    font-size: 11px;
+    color: #999;
+    white-space: nowrap;
+  }
+  .disk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .disk-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 2px;
+  }
+  .block {
+    width: 52px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    position: relative;
+  }
+  /* Data block colors per RAID */
+  .raid0 .block.data { background: #3b82f6; }
+  .raid1 .block.data { background: #10b981; }
+  .raid5 .block.data { background: #f59e0b; }
+  .raid10 .block.data { background: #8b5cf6; }
+  /* Parity blocks */
+  .block.parity {
+    background: #ef4444 !important;
+    font-size: 11px;
+  }
+  /* Mirror indicator */
+  .mirror-arrow {
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    color: #ccc;
+    padding: 0 2px;
+  }
+
+  /* Data flow animation */
+  .data-flow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: #999;
+  }
+  .flow-block {
+    width: 32px;
+    height: 24px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .raid0 .flow-block { background: #93bbfd; }
+  .raid1 .flow-block { background: #6ee7b7; }
+  .raid5 .flow-block { background: #fcd34d; }
+  .raid10 .flow-block { background: #c4b5fd; }
+  .flow-arrow { color: #ccc; font-size: 16px; }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .stat {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 2px;
+  }
+  .stat-value {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .stat-value.good { color: #10b981; }
+  .stat-value.bad { color: #ef4444; }
+  .stat-value.mid { color: #f59e0b; }
+
+  /* Stripe table for RAID5 */
+  .stripe-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 12px;
+  }
+  .stripe-table th {
+    background: #f8f9fa;
+    padding: 6px 8px;
+    font-weight: 600;
+    color: #666;
+    border-bottom: 2px solid #e5e7eb;
+    text-align: center;
+  }
+  .stripe-table td {
+    padding: 6px 8px;
+    text-align: center;
+    border-bottom: 1px solid #f0f0f0;
+    font-weight: 600;
+  }
+  .stripe-table .p-cell {
+    background: #fef2f2;
+    color: #ef4444;
+    font-weight: 700;
+  }
+  .stripe-table .d-cell {
+    color: #f59e0b;
+  }
+  .stripe-label {
+    color: #999;
+    font-weight: 400 !important;
+    font-size: 11px;
+  }
+
+  .note {
+    font-size: 12px;
+    color: #888;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    line-height: 1.6;
+  }
+  .note strong { color: #555; }
+
+  /* Memory anchor */
+  .memory {
+    max-width: 960px;
+    margin: 32px auto 0;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border-left: 4px solid #6366f1;
+  }
+  .memory h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #6366f1;
+  }
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    font-size: 13px;
+  }
+  .memory-item {
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .memory-item.m0 { background: #eff6ff; }
+  .memory-item.m1 { background: #ecfdf5; }
+  .memory-item.m5 { background: #fffbeb; }
+  .memory-item.m10 { background: #f5f3ff; }
+  .memory-item .mem-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .memory-item .mem-key {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<h1>RAID 级别对比图</h1>
+<p class="subtitle">系统架构设计师 -- 计算机组成与体系结构</p>
+
+<div class="grid">
+
+  <!-- RAID 0 -->
+  <div class="card raid0">
+    <div class="card-header">
+      <div class="badge">RAID 0</div>
+      <div class="card-title">条带化 <span>Striping</span></div>
+    </div>
+
+    <div class="data-flow">
+      <span>原始数据</span>
+      <div class="flow-block">A1</div>
+      <div class="flow-block">A2</div>
+      <div class="flow-block">A3</div>
+      <div class="flow-block">A4</div>
+      <span class="flow-arrow">--></span>
+      <span>轮流写入</span>
+    </div>
+
+    <div class="disk-area">
+      <div class="disk">
+        <div class="disk-label">Disk 0</div>
+        <div class="block data">A1</div>
+        <div class="block data">A3</div>
+      </div>
+      <div class="disk">
+        <div class="disk-label">Disk 1</div>
+        <div class="block data">A2</div>
+        <div class="block data">A4</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">磁盘利用率</div>
+        <div class="stat-value good">100%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">冗余保护</div>
+        <div class="stat-value bad">无</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">读性能</div>
+        <div class="stat-value good">最高</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">写性能</div>
+        <div class="stat-value good">最高</div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>原理：</strong>数据切块后按 Round-Robin 轮流写入各盘，N 块盘并行读写，性能接近 N 倍。任意一块盘损坏，全部数据丢失。
+    </div>
+  </div>
+
+  <!-- RAID 1 -->
+  <div class="card raid1">
+    <div class="card-header">
+      <div class="badge">RAID 1</div>
+      <div class="card-title">镜像 <span>Mirroring</span></div>
+    </div>
+
+    <div class="data-flow">
+      <span>原始数据</span>
+      <div class="flow-block">A1</div>
+      <div class="flow-block">A2</div>
+      <div class="flow-block">A3</div>
+      <div class="flow-block">A4</div>
+      <span class="flow-arrow">--></span>
+      <span>写两份</span>
+    </div>
+
+    <div class="disk-area">
+      <div class="disk">
+        <div class="disk-label">Disk 0</div>
+        <div class="block data">A1</div>
+        <div class="block data">A2</div>
+        <div class="block data">A3</div>
+        <div class="block data">A4</div>
+      </div>
+      <div class="mirror-arrow">=</div>
+      <div class="disk">
+        <div class="disk-label">Disk 1</div>
+        <div class="block data">A1</div>
+        <div class="block data">A2</div>
+        <div class="block data">A3</div>
+        <div class="block data">A4</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">磁盘利用率</div>
+        <div class="stat-value bad">50%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">冗余保护</div>
+        <div class="stat-value good">完整镜像</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">读性能</div>
+        <div class="stat-value good">高</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">写性能</div>
+        <div class="stat-value mid">一般</div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>原理：</strong>每块盘有一个完整的镜像副本，数据写两份。读取时可从任一盘读取，写入时必须同时写两块盘。任一盘损坏不丢数据。
+    </div>
+  </div>
+
+  <!-- RAID 5 -->
+  <div class="card raid5">
+    <div class="card-header">
+      <div class="badge">RAID 5</div>
+      <div class="card-title">条带化 + 分布式校验 <span>Distributed Parity</span></div>
+    </div>
+
+    <div class="data-flow">
+      <span>每条带 N 块: N-1 数据 + 1 校验</span>
+    </div>
+
+    <table class="stripe-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Disk 0</th>
+          <th>Disk 1</th>
+          <th>Disk 2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="stripe-label">条带 1</td>
+          <td class="d-cell">A1</td>
+          <td class="d-cell">A2</td>
+          <td class="p-cell">Pa</td>
+        </tr>
+        <tr>
+          <td class="stripe-label">条带 2</td>
+          <td class="d-cell">B1</td>
+          <td class="p-cell">Pb</td>
+          <td class="d-cell">B2</td>
+        </tr>
+        <tr>
+          <td class="stripe-label">条带 3</td>
+          <td class="p-cell">Pc</td>
+          <td class="d-cell">C1</td>
+          <td class="d-cell">C2</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">磁盘利用率</div>
+        <div class="stat-value mid">(N-1)/N</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">冗余保护</div>
+        <div class="stat-value mid">允许坏 1 盘</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">读性能</div>
+        <div class="stat-value good">高</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">写性能</div>
+        <div class="stat-value mid">有校验开销</div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>原理：</strong>每条带中，N-1 块存数据，1 块存校验（<span style="color:#ef4444;font-weight:700">红色 P</span>）。校验块轮流分布在不同磁盘上（区别于 RAID4 固定在一块盘）。3 盘利用率 66.7%，4 盘 75%，5 盘 80%。<strong>不管几块盘，校验开销恒等于 1 块盘。</strong>
+    </div>
+  </div>
+
+  <!-- RAID 10 -->
+  <div class="card raid10">
+    <div class="card-header">
+      <div class="badge">RAID 10</div>
+      <div class="card-title">镜像 + 条带化 <span>Mirror + Stripe</span></div>
+    </div>
+
+    <div class="data-flow">
+      <span>先镜像（RAID1），再条带化（RAID0）</span>
+    </div>
+
+    <div class="disk-area">
+      <div class="disk-group">
+        <div class="disk-group-label">镜像组 1（条带 A1, A3）</div>
+        <div class="disk">
+          <div class="disk-label">Disk 0</div>
+          <div class="block data">A1</div>
+          <div class="block data">A3</div>
+        </div>
+        <div class="mirror-arrow">=</div>
+        <div class="disk">
+          <div class="disk-label">Disk 1</div>
+          <div class="block data">A1</div>
+          <div class="block data">A3</div>
+        </div>
+      </div>
+
+      <div class="disk-group">
+        <div class="disk-group-label">镜像组 2（条带 A2, A4）</div>
+        <div class="disk">
+          <div class="disk-label">Disk 2</div>
+          <div class="block data">A2</div>
+          <div class="block data">A4</div>
+        </div>
+        <div class="mirror-arrow">=</div>
+        <div class="disk">
+          <div class="disk-label">Disk 3</div>
+          <div class="block data">A2</div>
+          <div class="block data">A4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">磁盘利用率</div>
+        <div class="stat-value bad">50%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">冗余保护</div>
+        <div class="stat-value good">每组可坏 1 盘</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">读性能</div>
+        <div class="stat-value good">很高</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">写性能</div>
+        <div class="stat-value good">高</div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>原理：</strong>先将磁盘两两配对做 RAID1 镜像，再在镜像组之间做 RAID0 条带化。兼顾高性能和高冗余，但至少需要 4 块盘，利用率固定 50%。成本最高。
+    </div>
+  </div>
+
+</div>
+
+<!-- Memory anchor -->
+<div class="memory">
+  <h3>记忆锚点</h3>
+  <div class="memory-grid">
+    <div class="memory-item m0">
+      <div class="mem-title" style="color:#3b82f6">RAID 0</div>
+      <div class="mem-key">0 = 零保护<br>纯性能，全速跑<br>利用率 100%</div>
+    </div>
+    <div class="memory-item m1">
+      <div class="mem-title" style="color:#10b981">RAID 1</div>
+      <div class="mem-key">1 = 一比一复制<br>全镜像，最安全<br>利用率 50%</div>
+    </div>
+    <div class="memory-item m5">
+      <div class="mem-title" style="color:#f59e0b">RAID 5</div>
+      <div class="mem-key">折中派<br>校验轮流放<br>利用率 (N-1)/N</div>
+    </div>
+    <div class="memory-item m10">
+      <div class="mem-title" style="color:#8b5cf6">RAID 10</div>
+      <div class="mem-key">1+0 = 既要又要<br>先镜像再条带<br>利用率 50%</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

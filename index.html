@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEO's Study Hub</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f2f5;
+    padding: 32px;
+    color: #1a1a2e;
+  }
+  h1 { text-align: center; font-size: 28px; margin-bottom: 6px; }
+  .subtitle { text-align: center; font-size: 14px; color: #888; margin-bottom: 36px; }
+  .card-grid {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 12px 0 8px;
+    padding-left: 12px;
+    border-left: 4px solid #3b82f6;
+  }
+  a.card {
+    display: block;
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 22px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    text-decoration: none;
+    color: #1a1a2e;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  a.card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: #888; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 6px;
+    color: #fff;
+  }
+  .badge-css { background: #3b82f6; }
+  .badge-mermaid { background: #ff6b9d; }
+  .badge-mixed { background: #8b5cf6; }
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 12px;
+    color: #bbb;
+  }
+</style>
+</head>
+<body>
+  <h1>LEO's Study Hub</h1>
+  <p class="subtitle">System Architect Exam -- Visual Study Notes</p>
+
+  <div class="card-grid">
+    <div class="section-title">Computer Architecture</div>
+    <a class="card" href="sa-exam/raid-levels.html">
+      <div class="card-title"><span class="badge badge-css">HTML+CSS</span>RAID Levels Comparison</div>
+      <div class="card-desc">RAID0 / RAID1 / RAID5 / RAID10 data distribution, utilization, redundancy</div>
+    </a>
+
+    <div class="section-title">Tools Demo</div>
+    <a class="card" href="sa-exam/mermaid-vs-html-demo.html">
+      <div class="card-title"><span class="badge badge-mixed">Mixed</span>Mermaid vs HTML+CSS</div>
+      <div class="card-desc">ATAM flowchart, thread states, observer pattern, sequence diagram</div>
+    </a>
+  </div>
+
+  <footer>Updated by HappyCapy AI Tutor</footer>
+</body>
+</html>
